@@ -68,6 +68,20 @@ def test_cli_sources_subcommand(capsys):
     assert "search" in stdout
     assert "articlemeta" in stdout
     assert "oai" in stdout
+    assert "scielo: SciELO Brasil via OpenAlex (DOI 10.1590)" in stdout
+
+
+def test_cli_search_accepts_scielo_source(capsys):
+    def fake_pager(query, **kwargs):
+        assert kwargs["extra_filters"] == {"doi_starts_with": "10.1590"}
+        return iter([{"display_name": "Artigo", "doi": "https://doi.org/10.1590/x"}])
+
+    with patch("easyscielo.backends.openalex._pyalex_pager", fake_pager):
+        exit_code = main(["search", "dengue", "--source", "scielo", "--n-max", "1"])
+
+    assert exit_code == 0
+    data = json.loads(capsys.readouterr().out)
+    assert [item["source"] for item in data] == ["scielo"]
 
 
 def test_cli_search_repeated_source(capsys):

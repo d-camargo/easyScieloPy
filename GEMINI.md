@@ -53,12 +53,19 @@ O **sci-team** (`~/projects/sci-team`, canal `#sci-team`) usa o subpacote `revie
   levanta `BlockedError` com mensagem explícita. Volta a funcionar sozinha se
   a SciELO liberar.
 - `oai` — **bloqueado**: mesmo shield em `www.scielo.br/oai/scielo-oai.php`.
-- `articlemeta` — **saudável**, e é hoje o único caminho SciELO que responde.
+- `articlemeta` — **saudável**, e é o único caminho direto à SciELO que responde.
   É um **harvester, não um motor de busca**: recorte por `collection` e
   `journal_issn` (medido: 3 artigos em ~7s com `scl` + ISSN `0102-311X`).
   Busca textual sem recorte varre o acervo inteiro (563.606 artigos só em
   `scl`) e não termina em tempo útil — a biblioteca avisa, mas não impede.
 - `crossref` e `openalex` — **saudáveis**, e são o caminho de busca textual.
+- `scielo` (2026-12-28) — SciELO Brasil via OpenAlex, filtro
+  `doi_starts_with:10.1590` (prefixo Crossref), busca textual no servidor;
+  491.763 registros. ⚠️ É **um prefixo só, nunca OR**:
+  `doi_starts_with:10.1590|10.4067` devolve count 0 **sem erro**. Limites: só
+  SciELO Brasil, só itens com DOI 10.1590 indexados no OpenAlex; inclui SciELO
+  Preprints (3.114, prefixo `10.1590/scielopreprints`, não revisados por
+  pares), editoriais e resenhas.
 
 ⚠️ **`crossref` é a fonte padrão desde 2026-09-07** em `iter_articles`,
 `search_articles` (`sources.py`) e no `easyscielo search` da CLI sem

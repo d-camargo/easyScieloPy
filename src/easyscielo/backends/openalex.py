@@ -2,10 +2,16 @@ import warnings
 from typing import Any, Callable, Iterator, Optional
 
 from easyscielo._optional import require
+from easyscielo.backends.base import BackendError
 from easyscielo.config import openalex_api_key, openalex_email, warn_no_contact
 from easyscielo.models import Article, Query
 
 DEFAULT_MAX_RECORDS = 1000
+
+# Prefixo Crossref da SciELO Brasil. É UM prefixo só, nunca combinado com OR:
+# ``doi_starts_with:10.1590|10.4067`` devolve count 0 SEM erro na API do
+# OpenAlex (medido em 2026-12-28).
+SCIELO_DOI_PREFIX = "10.1590"
 
 SUPPORTED_FILTERS = frozenset(
     {"term", "year_start", "year_end", "languages", "journal_issn"}
@@ -196,6 +202,7 @@ def _pyalex_pager(
     *,
     email: Optional[str] = None,
     api_key: Optional[str] = None,
+    extra_filters: Optional[dict[str, str]] = None,
 ) -> Iterator[dict[str, Any]]:
     """Default pager for OpenAlex backend using pyalex library."""
     pyalex = require("pyalex", "openalex")
@@ -214,6 +221,8 @@ def _pyalex_pager(
         works = works.search(query.term.strip())
 
     filters = build_openalex_filters(query)
+    if extra_filters:
+        filters = {**filters, **extra_filters}
     if filters:
         works = works.filter(**filters)
 
@@ -270,15 +279,64 @@ class OpenAlexBackend:
         if limit <= 0:
             return
 
-        active_pager = self.pager if self.pager is not None else _pyalex_pager
-        try:
-            items = active_pager(query, email=self.email, api_key=self.api_key)
-        except TypeError:
-            items = active_pager(query)
+        items = self._open_pager(query)
 
         count = 0
         for item in items:
             if count >= limit:
                 break
-            yield work_to_record(item)
+            yield self._to_article(item)
             count += 1
+
+    def _open_pager(self, query: Query) -> Iterator[dict[str, Any]]:
+        """Call the configured pager (or the pyalex one) for a query."""
+        active_pager = self.pager if self.pager is not None else _pyalex_pager
+        try:
+            return active_pager(query, email=self.email, api_key=self.api_key)
+        except TypeError:
+            return active_pager(query)
+
+    def _to_article(self, item: dict[str, Any]) -> Article:
+        """Map one pager item to an Article."""
+        return work_to_record(item)
+
+
+class ScieloOpenAlexBackend(OpenAlexBackend):
+    """SciELO Brasil through OpenAlex, restricted to DOI prefix 10.1590.
+
+    Covers only SciELO Brasil items that have a 10.1590 DOI and are indexed by
+    OpenAlex, including SciELO Preprints (not peer reviewed), editorials and
+    book reviews.
+    """
+
+    name: str = "scielo"
+
+    def _open_pager(self, query: Query) -> Iterator[dict[str, Any]]:
+        """Call the pager with the DOI prefix filter.
+
+        No ``TypeError`` fallback on purpose: retrying without
+        ``extra_filters`` would return all of OpenAlex labelled as SciELO.
+        """
+        active_pager = self.pager if self.pager is not None else _pyalex_pager
+        return active_pager(
+            query,
+            email=self.email,
+            api_key=self.api_key,
+            extra_filters={"doi_starts_with": SCIELO_DOI_PREFIX},
+        )
+
+    def _to_article(self, item: dict[str, Any]) -> Article:
+        """Map one item, refusing DOIs outside the SciELO prefix."""
+        article = work_to_record(item)
+        if article.doi:
+            doi = article.doi.lower()
+            doi = doi.removeprefix("https://doi.org/").removeprefix(
+                "http://doi.org/"
+            )
+            if not doi.startswith(f"{SCIELO_DOI_PREFIX}/"):
+                raise BackendError(
+                    f"SciELO via OpenAlex returned DOI {article.doi!r} outside "
+                    f"prefix {SCIELO_DOI_PREFIX}; the DOI filter was not applied."
+                )
+        article.source = self.name
+        return article

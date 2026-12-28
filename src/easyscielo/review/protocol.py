@@ -23,7 +23,7 @@ class ReviewProtocol:
         title: Title of the review.
         question: Research question.
         queries: List of search query strings.
-        sources: List of source names (e.g., 'search', 'articlemeta', 'oai', 'openalex', 'crossref').
+        sources: List of source names (e.g., 'search', 'articlemeta', 'oai', 'openalex', 'crossref', 'scielo').
         query_filters: Dictionary or Query object of filter parameters.
         criteria: ScreeningCriteria instance defining inclusion/exclusion rules.
         gold_standard: List of expected record IDs or DOIs.

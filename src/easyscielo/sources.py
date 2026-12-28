@@ -8,7 +8,7 @@ from easyscielo.http import HttpClient
 from easyscielo.models import Article
 
 SCIELO_SOURCES = ("search", "articlemeta", "oai")
-EXTERNAL_SOURCES = ("openalex", "crossref")
+EXTERNAL_SOURCES = ("openalex", "crossref", "scielo")
 ALL_SOURCES = SCIELO_SOURCES + EXTERNAL_SOURCES
 
 

@@ -139,6 +139,11 @@ def print_sources() -> None:
             "Requer extra 'openalex' (pyalex); credenciais opcionais",
         ),
         ("crossref", "Crossref API", "Não precisa de extra; mailto opcional"),
+        (
+            "scielo",
+            "SciELO Brasil via OpenAlex (DOI 10.1590)",
+            "Requer extra 'openalex' (pyalex); credenciais opcionais",
+        ),
     ]
     for name, base, extra in sources_info:
         sys.stdout.write(f"{name}: {base} - {extra}\n")

@@ -4,7 +4,7 @@ from .articlemeta import ArticleMetaBackend, article_to_record
 from .base import Backend, BackendError
 from .crossref import CrossrefBackend
 from .oai import OaiBackend, parse_oai_record
-from .openalex import OpenAlexBackend
+from .openalex import OpenAlexBackend, ScieloOpenAlexBackend
 from .search_html import SearchBackend
 
 _BACKENDS: dict[str, Callable[[], Backend]] = {
@@ -13,6 +13,7 @@ _BACKENDS: dict[str, Callable[[], Backend]] = {
     "oai": OaiBackend,
     "openalex": OpenAlexBackend,
     "crossref": CrossrefBackend,
+    "scielo": ScieloOpenAlexBackend,
 }
 
 
