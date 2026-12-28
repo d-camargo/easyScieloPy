@@ -249,8 +249,7 @@ class OaiBackend:
                 root = ET.fromstring(xml_text)
             except ET.ParseError as exc:
                 raise ParseError(
-                    f"OAI-PMH endpoint {self.endpoint} did not return valid XML: "
-                    f"{exc}"
+                    f"OAI-PMH endpoint {self.endpoint} did not return valid XML: {exc}"
                 ) from exc
 
             error_elem = root.find(".//{http://www.openarchives.org/OAI/2.0/}error")

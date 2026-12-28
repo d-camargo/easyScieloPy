@@ -330,9 +330,7 @@ class ScieloOpenAlexBackend(OpenAlexBackend):
         article = work_to_record(item)
         if article.doi:
             doi = article.doi.lower()
-            doi = doi.removeprefix("https://doi.org/").removeprefix(
-                "http://doi.org/"
-            )
+            doi = doi.removeprefix("https://doi.org/").removeprefix("http://doi.org/")
             if not doi.startswith(f"{SCIELO_DOI_PREFIX}/"):
                 raise BackendError(
                     f"SciELO via OpenAlex returned DOI {article.doi!r} outside "

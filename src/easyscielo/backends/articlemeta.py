@@ -454,8 +454,7 @@ class ArticleMetaBackend:
         finally:
             if failed_articles > 0:
                 warnings.warn(
-                    f"{failed_articles} artigos não puderam ser lidos e foram "
-                    "pulados",
+                    f"{failed_articles} artigos não puderam ser lidos e foram pulados",
                     UserWarning,
                     stacklevel=2,
                 )

@@ -23,9 +23,7 @@ from easyscielo.http import HttpClient
 from easyscielo.models import Query
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
-BUNNY_SHIELD_HTML = (FIXTURE_DIR / "bunny_shield_403.html").read_text(
-    encoding="utf-8"
-)
+BUNNY_SHIELD_HTML = (FIXTURE_DIR / "bunny_shield_403.html").read_text(encoding="utf-8")
 
 
 # --------------------------------------------------------------------------

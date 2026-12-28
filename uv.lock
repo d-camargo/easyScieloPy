@@ -525,7 +525,7 @@ screening = [
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4" },
-    { name = "bibtexparser", marker = "extra == 'review'" },
+    { name = "bibtexparser", marker = "extra == 'review'", specifier = "<2" },
     { name = "httpx" },
     { name = "jinja2", marker = "extra == 'review'" },
     { name = "lxml" },
